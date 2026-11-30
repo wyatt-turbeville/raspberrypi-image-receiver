@@ -79,11 +79,13 @@ def searchPage(request: Request):
 
     camera_ids = connection.countCameras()
     test_types = ["green cover", "excess green", "dgci"]
+    row_count = None
 
     context = {
             "request": request, 
             "camera_ids": camera_ids,
-            "test_types": test_types
+            "test_types": test_types,
+            "row_count": row_count
     }
 
     return templates.TemplateResponse(request=request, name="search.html", context=context)

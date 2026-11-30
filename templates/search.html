@@ -53,9 +53,11 @@
         <div class="results_container"></div>
     </main>
 
-    <footer>
-        <p class="footer_caption"></p>
-    </footer>
+    {% if row_count is not none %}
+        <footer>
+            <p class="footer_caption">{{ row_count }} Rows Returned</p>
+        </footer>
+    {% endif %}
 
     <script src="{{ url_for('static', path='modal.js') }}"></script>
 </body>
