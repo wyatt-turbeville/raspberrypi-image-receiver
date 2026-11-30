@@ -51,8 +51,9 @@ main {
     gap: 0;
     border: 4px inset #272727;
     background-color: #656565;
-    padding: 16px;
-    padding-right: 0;
+    padding-top: 16px;
+    padding-bottom: 16px;
+    margin: 16px;
 }
 
 .form_item {
