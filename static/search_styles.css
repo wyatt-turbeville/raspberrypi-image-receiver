@@ -49,14 +49,22 @@ main {
     width: 100%;
     display: flex;
     gap: 0;
-    border: #272727;
+    border: 4px inset #272727;
     background-color: #656565;
+    padding: 16px;
+    padding-right: 0;
 }
 
 .form_item {
     font-family: sans-serif;
     color: white;
     font-size: medium;
+    padding-right: 16px;
+}
+
+p {
+    margin-top: 0;
+    margin-bottom: 8px;
 }
 
 .results_container {
