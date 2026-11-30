@@ -44,3 +44,35 @@ main {
     display: flex;
     flex-wrap: wrap;
 }
+
+.form_layout {
+    width: 100%;
+    display: flex;
+    gap: 0;
+    border: #272727;
+    background-color: #656565;
+}
+
+.form_item {
+    font-family: sans-serif;
+    color: white;
+    font-size: medium;
+}
+
+.results_container {
+    display: none;
+}
+
+footer { 
+    grid-area: footer; 
+    text-align: center;
+    background-color: #353535;
+    font-family: sans-serif;
+    color: white;
+    font-size: small;
+}
+.footer_caption {
+    margin: 0;
+    padding-top: 3px;
+    padding-bottom: 2px;
+}

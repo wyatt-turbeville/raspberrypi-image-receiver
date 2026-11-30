@@ -24,26 +24,38 @@
         <form class="search_form">
             <section class="form_layout">
                 <div class="form_item">
+                    <p>Select Plots:</p>
                     {% for cam_id in camera_ids %}
                         <input type="checkbox" id="plot{{ cam_id }}" name="plot{{ cam_id }}" value="{{ cam_id }}">
-                        <label for="plot{{ cam_id }}"> Plot {{ cam_id }}</label><br>
+                        <label for="plot{{ cam_id }}"> plot {{ cam_id }}</label><br>
                     {% endfor %}
                 </div>
                 <div class="form_item">
+                    <p>Select Date Range:</p>
                     <label for="s_date">Start Date:</label>
                     <input type="date" id="s_date" name="s_date">
                     <label for="e_date">End Date:</label>
                     <input type="date" id="e_date" name="e_date">
                 </div>
                 <div class="form_item">
+                    <p>Select Test Types:</p>
                     {% for type in test_types %}
                         <input type="checkbox" id="{{ type }}" name="{{ type }}" value="{{ type }}">
                         <label for="{{ type }}"> {{ type }}</label><br>
                     {% endfor %}
                 </div>
+                <div class="form_item">
+                     <input type="submit" value="Search">
+                </div>
             </section>
         </form>
+        <div class="results_container"></div>
     </main>
 
+    <footer>
+        <p class="footer_caption"></p>
+    </footer>
+
+    <script src="{{ url_for('static', path='modal.js') }}"></script>
 </body>
 </html>
