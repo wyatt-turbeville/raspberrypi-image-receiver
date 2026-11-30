@@ -28,6 +28,7 @@
                     {% for cam_id in camera_ids %}
                         <input type="checkbox" id="plot{{ cam_id }}" name="plot{{ cam_id }}" value="{{ cam_id }}">
                         <label for="plot{{ cam_id }}"> plot {{ cam_id }}</label><br>
+                        {% if loop.index is divisibleby(2) %}<br>{% endif %}
                     {% endfor %}
                 </div>
                 <div class="form_item">
@@ -42,7 +43,6 @@
                     {% for type in test_types %}
                         <input type="checkbox" id="{{ type }}" name="{{ type }}" value="{{ type }}">
                         <label for="{{ type }}"> {{ type }}</label>
-                        {% if loop.index is divisibleby(2) %}<br>{% endif %}
                     {% endfor %}
                 </div>
                 <div class="form_item">
