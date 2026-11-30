@@ -51,7 +51,8 @@ main {
     border: 4px inset #272727;
     background-color: #656565;
     padding: 16px;
-    padding-right: 0;
+    padding-right: 8px;
+    padding-left: 8px;
     margin: 16px;
 }
 
@@ -59,7 +60,13 @@ main {
     font-family: sans-serif;
     color: white;
     font-size: medium;
-    padding-right: 16px;
+    padding-right: 8px;
+    padding-left: 8px;
+    border-right: 4px solid #272727;
+}
+
+.form_item:last-child {
+    border-right: none;
 }
 
 p {
