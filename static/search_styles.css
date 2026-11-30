@@ -46,13 +46,12 @@ main {
 }
 
 .form_layout {
-    width: 100%;
     display: flex;
     gap: 0;
     border: 4px inset #272727;
     background-color: #656565;
-    padding-top: 16px;
-    padding-bottom: 16px;
+    padding: 16px;
+    padding-right: 0;
     margin: 16px;
 }
 
