@@ -41,7 +41,8 @@
                     <p>Select Test Types:</p>
                     {% for type in test_types %}
                         <input type="checkbox" id="{{ type }}" name="{{ type }}" value="{{ type }}">
-                        <label for="{{ type }}"> {{ type }}</label><br>
+                        <label for="{{ type }}"> {{ type }}</label>
+                        {% if loop.index is divisibleby(2) %}<br>{% endif %}
                     {% endfor %}
                 </div>
                 <div class="form_item">

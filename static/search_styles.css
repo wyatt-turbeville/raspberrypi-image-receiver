@@ -29,7 +29,7 @@ header {
     padding-top: 5px;
     text-decoration: none;
 }
-.directory_tab {
+.search_tab {
     background-color: #3e3e3e;
 }
 .right_spacer { flex-grow: 1; }
@@ -62,7 +62,7 @@ main {
     font-size: medium;
     padding-right: 8px;
     padding-left: 8px;
-    border-right: 4px ridge #272727;
+    border-right: 4px outset #272727;
 }
 
 .form_item:last-child {
