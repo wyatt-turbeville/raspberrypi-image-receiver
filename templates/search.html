@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width" />
+    <title>Turf Image Directory</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='search_styles.css') }}">
+</head>
+<body class="layout">
+
+    <header>
+        <span class="left_spacer"></span>
+        <a href="/" class="directory_tab">
+            <span >Directory</span>
+        </a>
+        <span class="folder_tab">Folder</span>
+        <a href="/search" class="search_tab">
+            <span>Search</span>
+        </a>
+        <span class="right_spacer"></span>
+    </header>
+
+    <main class="search_container">
+        <form class="search_form">
+            <section class="form_layout">
+                <div class="form_item">
+                    {% for cam_id in camera_ids %}
+                        <input type="checkbox" id="plot{{ cam_id }}" name="plot{{ cam_id }}" value="{{ cam_id }}">
+                        <label for="plot{{ cam_id }}"> Plot {{ cam_id }}</label><br>
+                    {% endfor %}
+                </div>
+                <div class="form_item">
+                    <label for="s_date">Start Date:</label>
+                    <input type="date" id="s_date" name="s_date">
+                    <label for="e_date">End Date:</label>
+                    <input type="date" id="e_date" name="e_date">
+                </div>
+                <div class="form_item">
+                    {% for type in test_types %}
+                        <input type="checkbox" id="{{ type }}" name="{{ type }}" value="{{ type }}">
+                        <label for="{{ type }}"> {{ type }}</label><br>
+                    {% endfor %}
+                </div>
+            </section>
+        </form>
+    </main>
+
+</body>
+</html>

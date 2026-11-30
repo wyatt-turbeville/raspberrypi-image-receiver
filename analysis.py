@@ -62,21 +62,6 @@ def green_cover_helper(isolated_grass, binary_mask, total_tray_pixels):
 
     valid_green_mask = (binary_mask == 1) & (hsv_mask > 0)
     green_pixels_count = np.sum(valid_green_mask)
-
-    """# Temp bullshit !!!!
-    overlay_bgr = isolated_grass.copy()
-    highlight_color = np.array([0, 255, 0], dtype=np.float32)  # bright green in BGR
-    alpha = 0.5  # 0.0 = original pixel, 1.0 = solid highlight color
-
-    if np.any(valid_green_mask):
-        blended = (
-            (1.0 - alpha) * overlay_bgr[valid_green_mask].astype(np.float32)
-            + alpha * highlight_color
-        )
-        overlay_bgr[valid_green_mask] = np.clip(blended, 0, 255).astype(np.uint8)
-
-    cv2.imwrite("gc_comparison_overlay.jpg", overlay_bgr)
-    # Temp bullshit !!!! """
     
     return float(round((green_pixels_count / total_tray_pixels) * 100.0, 2))
 
@@ -99,19 +84,6 @@ def excess_green_helper(isolated_grass, binary_mask, total_tray_pixels):
 
     green_pixels_count = np.sum(comparison_mask[roi])
 
-    """# Temp bullshit !!!!
-    overlay_bgr = isolated_grass.copy()
-    match = comparison_mask == 1
-    highlight_color = np.array([0, 255, 0], dtype=np.float32)
-    alpha = 0.5  # 0.0 = original pixel, 1.0 = solid highlight color
-    blended = (
-        (1.0 - alpha) * overlay_bgr[match].astype(np.float32)
-        + alpha * highlight_color
-    )
-    overlay_bgr[match] = np.clip(blended, 0, 255).astype(np.uint8)
-    cv2.imwrite("eg_comparison_overlay.jpg", overlay_bgr)
-    # Temp bullshit !!!!"""
-
     return float(round((green_pixels_count / total_tray_pixels) * 100.0, 2))
 
 def dgci_helper(isolated_grass, binary_mask, total_tray_pixels):
@@ -133,19 +105,6 @@ def dgci_helper(isolated_grass, binary_mask, total_tray_pixels):
     comparison_mask[roi & (dgci_mask > threshold)] = 1
 
     green_pixels_count = np.sum(comparison_mask[roi])
-
-    """# Temp bullshit !!!!
-    overlay_bgr = isolated_grass.copy()
-    match = comparison_mask == 1
-    highlight_color = np.array([0, 255, 0], dtype=np.float32)
-    alpha = 0.5  # 0.0 = original pixel, 1.0 = solid highlight color
-    blended = (
-        (1.0 - alpha) * overlay_bgr[match].astype(np.float32)
-        + alpha * highlight_color
-    )
-    overlay_bgr[match] = np.clip(blended, 0, 255).astype(np.uint8)
-    cv2.imwrite("dgci_comparison_overlay.jpg", overlay_bgr)
-    # Temp bullshit !!!!"""
 
     return float(round((green_pixels_count / total_tray_pixels) * 100.0, 2))
 

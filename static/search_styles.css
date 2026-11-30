@@ -1,0 +1,46 @@
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+.layout {
+    width: 100%;
+    display: grid;
+    grid:
+        "header" auto
+        "main" 1fr
+        "footer" auto
+        / 1fr;
+}
+
+header {
+    grid-area: header;
+    display: flex;
+    padding-top: 2%;
+    background-color: #272727;
+}
+.left_spacer { flex: 0 0 20px; }
+.directory_tab, .folder_tab, .search_tab {
+    flex: 0 0 200px;
+    text-align: center;
+    font-family: sans-serif;
+    color: white;
+    font-size: large;
+    padding-top: 5px;
+    text-decoration: none;
+}
+.directory_tab {
+    background-color: #3e3e3e;
+}
+.right_spacer { flex-grow: 1; }
+
+main { 
+    grid-area: main;
+    background-color: #3e3e3e;
+    margin: 0;
+}
+.search_container {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+}

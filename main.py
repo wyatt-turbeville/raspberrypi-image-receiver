@@ -41,14 +41,6 @@ async def recieve_upload_file(
         "saved_path": file_path
     }
 
-def process_image(cameraID, file_path):
-
-    values = analysis.analyze_image(file_path)
-    return values
-
-async def print_values(values):
-    print(values)
-
 @app.get("/", response_class=HTMLResponse)
 def directory(request: Request):
 
@@ -81,6 +73,20 @@ def imagePath(request: Request, id: int = None):
     imagePath = connection.dbImagePath(id)
 
     return FileResponse(imagePath)
+
+@app.get("/search")
+def searchPage(request: Request):
+
+    camera_ids = connection.countCameras()
+    test_types = ["green cover", "excess green", "dgci"]
+
+    context = {
+            "request": request, 
+            "camera_ids": camera_ids,
+            "test_types": test_types
+    }
+
+    return templates.TemplateResponse(request=request, name="search.html", context=context)
 
 if __name__ == "__main__":
     import uvicorn
