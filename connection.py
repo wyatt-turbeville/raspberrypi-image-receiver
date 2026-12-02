@@ -238,22 +238,25 @@ def specificSearch(selected_plots, selected_tests, s_date, e_date):
     try:
         with sqlite3.connect(db_path) as conn:
 
+            plot_placeholders = ", ".join("?" for _ in selected_plots)
+            test_placeholders = ", ".join("?" for _ in selected_tests)
+
             conn.execute("PRAGMA foreign_keys = ON;")
             cursor = conn.cursor()
 
             cursor.execute(
-                """
+                f"""
                 SELECT c.camera_id, c.plot_angle, i.datetime, a.type, a.result
                 FROM image AS i
                 INNER JOIN camera AS c
                     ON i.camera_id = c.camera_id
                 INNER JOIN analysis AS a
                     ON i.image_id = a.image_id
-                WHERE c.camera_id = ?
-                    AND a.type = ?
+                WHERE c.camera_id IN ({plot_placeholders})
+                    AND a.type IN ({test_placeholders})
                     AND i.datetime BETWEEN ? AND ?;
                 """,
-                (selected_plots, selected_tests, s_date, e_date,)
+                (*selected_plots, *selected_tests, s_date, e_date,)
             )
 
             images = cursor.fetchall()

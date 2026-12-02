@@ -58,15 +58,18 @@
                             <th>Plot</th>
                             <th>Treatment</th>
                             <th>Datetime</th>
-                            {% for test in selected_tests %}
-                                <th>{{ test }}</th>
-                            {% endfor %}
+                            <th>Test</th>
+                            <th>Result</th>
                         </tr>
                     </thead>
                     <tbody>
                         {% for row in selected_rows %}
                             <tr>
-                                <td></td>
+                                <td>{{ row[0] }}</td>
+                                <td>{{ row[1] }}</td>
+                                <td>{{ row[2] }}</td>
+                                <td>{{ row[3] }}</td>
+                                <td>{{ row[4] }}</td>
                             </tr>
                         {% endfor %}
                     </tbody>
