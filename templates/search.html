@@ -21,12 +21,12 @@
     </header>
 
     <main class="search_container">
-        <form class="search_form">
+        <form class="search_form" action="/search" method="get">
             <section class="form_layout">
                 <div class="form_item">
                     <p>Select Plots:</p>
                     {% for cam_id in camera_ids %}
-                        <input type="checkbox" id="plot{{ cam_id }}" name="plot{{ cam_id }}" value="{{ cam_id }}">
+                        <input type="checkbox" id="plot{{ cam_id }}" name="plots" value="{{ cam_id }}">
                         <label for="plot{{ cam_id }}"> plot {{ cam_id }}</label>
                         {% if loop.index is divisibleby(2) %}<br>{% endif %}
                     {% endfor %}
@@ -41,7 +41,7 @@
                 <div class="form_item">
                     <p>Select Test Types:</p>
                     {% for type in test_types %}
-                        <input type="checkbox" id="{{ type }}" name="{{ type }}" value="{{ type }}">
+                        <input type="checkbox" checked id="{{ type }}" name="test_types" value="{{ type }}">
                         <label for="{{ type }}"> {{ type }}</label><br>
                     {% endfor %}
                 </div>
@@ -50,7 +50,29 @@
                 </div>
             </section>
         </form>
-        <div class="results_container"></div>
+        {% if row_count is not none %}
+            <div class="results_container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Plot</th>
+                            <th>Treatment</th>
+                            <th>Datetime</th>
+                            {% for test in selected_tests %}
+                                <th>{{ test }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in selected_rows %}
+                            <tr>
+                                <td></td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
     </main>
 
     {% if row_count is not none %}

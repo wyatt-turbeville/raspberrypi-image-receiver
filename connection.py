@@ -233,3 +233,33 @@ def tenPull():
 
     except sqlite3.OperationalError as e:
         print("Failed to select 10 from image table: ", e)
+
+def specificSearch(selected_plots, selected_tests, s_date, e_date):
+    try:
+        with sqlite3.connect(db_path) as conn:
+
+            conn.execute("PRAGMA foreign_keys = ON;")
+            cursor = conn.cursor()
+
+            cursor.execute(
+                """
+                SELECT c.camera_id, c.plot_angle, i.datetime, a.type, a.result
+                FROM image AS i
+                INNER JOIN camera AS c
+                    ON i.camera_id = c.camera_id
+                INNER JOIN analysis AS a
+                    ON i.image_id = a.image_id
+                WHERE c.camera_id = ?
+                    AND a.type = ?
+                    AND i.datetime BETWEEN ? AND ?;
+                """,
+                (selected_plots, selected_tests, s_date, e_date,)
+            )
+
+            images = cursor.fetchall()
+
+            print("Select specified successful.")
+            return images
+
+    except sqlite3.OperationalError as e:
+        print("Failed to select from table using specified inputs: ", e)

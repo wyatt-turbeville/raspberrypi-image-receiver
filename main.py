@@ -41,7 +41,7 @@ async def recieve_upload_file(
         "saved_path": file_path
     }
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
 def directory(request: Request):
 
     camera_ids = connection.countCameras()
@@ -80,13 +80,36 @@ def searchPage(request: Request):
     camera_ids = connection.countCameras()
     test_types = ["green cover", "excess green", "dgci"]
     row_count = None
+    params = request.query_params
 
+    selected_plots = request.query_params.getlist("plots") or None
+    selected_tests = request.query_params.getlist("test_types") or None
+    s_date = (
+        datetime.date.fromisoformat(params["s_date"])
+        if params.get("s_date")
+        else None
+    )
+    e_date = (
+        datetime.date.fromisoformat(params["e_date"])
+        if params.get("e_date")
+        else None
+    )
+    
     context = {
             "request": request, 
             "camera_ids": camera_ids,
             "test_types": test_types,
             "row_count": row_count
     }
+
+    if selected_plots and selected_tests and s_date and e_date:
+        c_date = s_date <= e_date
+        if c_date:
+            selected_rows = connection.specificSearch(selected_plots, selected_tests, s_date, e_date)
+            context["selected_rows"] = selected_rows
+            context["row_count"] = len(selected_rows)
+
+            return templates.TemplateResponse(request=request, name="search.html", context=context)
 
     return templates.TemplateResponse(request=request, name="search.html", context=context)
 
