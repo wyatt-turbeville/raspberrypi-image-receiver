@@ -40,7 +40,13 @@ def analyze_turf(native_image, binary_mask):
     total_tray_pixels = isolated_grass[binary_mask == 1].shape[0]
     
     if total_tray_pixels == 0:
-        return None
+    # This interprets no grass being found by the model as 0% green
+    # Could be an issue when dead grass can be found and also be 0% green
+        return {
+            "green cover": 0.0, 
+            "excess green": 0.0,
+            "dgci": 0.0
+            }
 
     green_cover = green_cover_helper(isolated_grass, binary_mask, total_tray_pixels)
     excess_green = excess_green_helper(isolated_grass, binary_mask, total_tray_pixels)
