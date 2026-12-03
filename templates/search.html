@@ -47,9 +47,10 @@
                 </div>
                 <div class="form_item">
                     <input type="submit" value="Search">
-                    <button id="download-csv-btn" type="button" data-rows='{{ selected_rows | tojson }}'>
-                        Download CSV
-                    </button>
+                    <script id="selected-rows-data" type="application/json">
+                        {{ (selected_rows or []) | tojson }}
+                    </script>
+                    <button id="download-csv-btn" type="button">Download CSV</button>
                 </div>
             </section>
         </form>

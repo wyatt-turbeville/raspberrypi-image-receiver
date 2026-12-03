@@ -113,11 +113,6 @@ def searchPage(request: Request):
 
     return templates.TemplateResponse(request=request, name="search.html", context=context)
 
-@app.get("/csv")
-def get_csv(request: Request):
-
-    pass
-
 if __name__ == "__main__":
     import uvicorn
 

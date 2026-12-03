@@ -1,4 +1,5 @@
 const btn = document.getElementById("download-csv-btn");
+const dataEl = document.getElementById("selected-rows-data");
 
 function escapeCsvCell(value) {
     const str = value == null ? "" : String(value);
@@ -12,8 +13,8 @@ function rowsToCsv(rows) {
         .join("\r\n");
 }
 
-btn.addEventListener("click", () => {
-    const selectedRows = JSON.parse(btn.dataset.rows || "[]");
+btn?.addEventListener("click", () => {
+    const selectedRows = dataEl ? JSON.parse(dataEl.textContent || "[]") : [];
     const csvContent = rowsToCsv(selectedRows);
 
     // UTF-8 BOM helps Excel open non-ASCII characters cleanly
