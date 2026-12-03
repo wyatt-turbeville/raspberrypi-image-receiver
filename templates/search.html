@@ -46,7 +46,10 @@
                     {% endfor %}
                 </div>
                 <div class="form_item">
-                     <input type="submit" value="Search">
+                    <input type="submit" value="Search">
+                    <button id="download-csv-btn" type="button" data-rows='{{ selected_rows | tojson }}'>
+                        Download CSV
+                    </button>
                 </div>
             </section>
         </form>
@@ -84,6 +87,6 @@
         </footer>
     {% endif %}
 
-    <script src="{{ url_for('static', path='modal.js') }}"></script>
+    <script src="{{ url_for('static', path='search.js') }}"></script>
 </body>
 </html>
