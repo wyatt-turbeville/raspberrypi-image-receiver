@@ -1,23 +1,25 @@
 const btn = document.getElementById("download-csv-btn");
-const dataEl = document.getElementById("selected-rows-data");
 
 function escapeCsvCell(value) {
-    const str = value == null ? "" : String(value);
+    const str = value == null ? "" : String(value).trim();
     const escaped = str.replace(/"/g, '""');
     return /[",\r\n]/.test(escaped) ? `"${escaped}"` : escaped;
 }
 
-function rowsToCsv(rows) {
+function tableToCsv(tableSelector) {
+    const rows = Array.from(document.querySelectorAll(`${tableSelector} tr`));
+
     return rows
-        .map((row) => row.map(escapeCsvCell).join(","))
+        .map((tr) => {
+        const cells = Array.from(tr.querySelectorAll("th, td"));
+        return cells.map((cell) => escapeCsvCell(cell.textContent)).join(",");
+        })
         .join("\r\n");
 }
 
-btn?.addEventListener("click", () => {
-    const selectedRows = dataEl ? JSON.parse(dataEl.textContent || "[]") : [];
-    const csvContent = rowsToCsv(selectedRows);
+btn.addEventListener("click", () => {
+    const csvContent = tableToCsv("#rows-table");
 
-    // UTF-8 BOM helps Excel open non-ASCII characters cleanly
     const blob = new Blob(["\uFEFF" + csvContent], {
         type: "text/csv;charset=utf-8;",
     });
