@@ -7,18 +7,25 @@ function escapeCsvCell(value) {
 }
 
 function tableToCsv(tableSelector) {
-    const rows = Array.from(document.querySelectorAll(`${tableSelector} tr`));
+    const table = document.querySelector(tableSelector);
+    if (!table) {
+        return "";
+    }
 
+    const rows = Array.from(table.querySelectorAll("tr"));
     return rows
         .map((tr) => {
-        const cells = Array.from(tr.querySelectorAll("th, td"));
-        return cells.map((cell) => escapeCsvCell(cell.textContent)).join(",");
+            const cells = Array.from(tr.querySelectorAll("th, td"));
+            return cells.map((cell) => escapeCsvCell(cell.textContent)).join(",");
         })
         .join("\r\n");
 }
 
-btn.addEventListener("click", () => {
-    const csvContent = tableToCsv("#rows-table");
+btn?.addEventListener("click", () => {
+    const csvContent = tableToCsv(".results_container table");
+    if (!csvContent) {
+        return;
+    }
 
     const blob = new Blob(["\uFEFF" + csvContent], {
         type: "text/csv;charset=utf-8;",
