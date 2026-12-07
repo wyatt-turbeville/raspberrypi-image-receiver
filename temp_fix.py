@@ -57,8 +57,8 @@ files = list(directory.rglob("*.jpg"))
 
 for img in files:
 
-    file_path = img
-    file_name = img.name
+    file_path = str(img)
+    file_name = str(img.name)
 
     with open(img, "rb") as image_file:
         meta_image = Image(image_file)
