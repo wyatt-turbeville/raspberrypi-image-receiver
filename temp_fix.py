@@ -54,6 +54,7 @@ def check_row(img_datetime, file_path, file_name, camera_id):
 # Finds all .jpg files
 directory = Path("/home/user/Pictures")
 files = list(directory.rglob("*.jpg"))
+total_count = 0
 
 for img in files:
 
@@ -73,3 +74,6 @@ for img in files:
     statement = check_row(img_datetime, file_path, file_name, camera_id)
     if statement is not True:
         insert_row(img_datetime, file_path, file_name, camera_id)
+        total_count += 1
+
+print("Total count of images recovered to database:", total_count)
