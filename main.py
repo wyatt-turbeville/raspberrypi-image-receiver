@@ -1,3 +1,4 @@
+from http.client import HTTPException
 from fastapi import FastAPI, File, UploadFile, Form, Request
 import datetime, os, shutil, connection, analysis
 from exif import Image
@@ -31,7 +32,12 @@ async def recieve_upload_file(
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(image.file, buffer)
 
-    connection.insertPictureData(cameraID, img_datetime, file_path, image.filename)
+    try:
+        connection.insertPictureData(cameraID, img_datetime, file_path, image.filename)
+    except Exception as e:
+        if os.path.exists(file_path):
+            os.remove(file_path)
+        raise HTTPException(status_code=500, detail="Failed to record image in database")
     
     return {
         "status": "success",

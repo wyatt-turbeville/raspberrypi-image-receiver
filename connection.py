@@ -1,4 +1,4 @@
-import sqlite3
+import sqlite3, time
 
 db_path = 'turf_plot.db'
 
@@ -70,26 +70,43 @@ def initRows():
         print("Failed to create rows: ", e)
 
 def insertPictureData(camera_id, datetime, path, name):
-    try:
-        with sqlite3.connect(db_path) as conn:
+    last_error = None
+    max_retries = 5
 
-            conn.execute("PRAGMA foreign_keys = ON;")
-            cursor = conn.cursor()
+    for attempt in range(max_retries + 1):
+        try:
+            with sqlite3.connect(db_path, timeout=30.0, isolation_level=None) as conn:
 
-            cursor.execute(
-                """
-                INSERT INTO image (datetime, path, name, camera_id) VALUES (?, ?, ?, ?)
-                """,
-                (datetime, path, name, camera_id)
-            )
+                conn.execute("PRAGMA busy_timeout = 30000;")
+                conn.execute("PRAGMA journal_mode = WAL;")
+                conn.execute("PRAGMA synchronous = NORMAL;")
+                conn.execute("PRAGMA foreign_keys = ON;")
+                cursor = conn.cursor()
 
-            conn.commit()
+                cursor.execute(
+                    """
+                    INSERT INTO image (datetime, path, name, camera_id) VALUES (?, ?, ?, ?)
+                    """,
+                    (datetime, path, name, camera_id)
+                )
 
-            print("Image row inserted successfully.")
+                conn.commit()
+                print("Image row inserted successfully.")
+                return
 
-    except sqlite3.OperationalError as e:
-        print("Failed to insert image row: ", e)
+        except sqlite3.OperationalError as e:
+            last_error = e
+            msg = str(e).lower()
+            is_transient_lock = "locked" in msg or "busy" in msg
+            if is_transient_lock and attempt < max_retries:
+                time.sleep(0.05 * (2 ** attempt))
+                continue
+            print("Failed to insert image row:", e)
+            raise
 
+    if last_error is not None:
+        raise last_error
+    
 def insertAnalysisData(type, result, image_id):
     try:
         with sqlite3.connect(db_path) as conn:
