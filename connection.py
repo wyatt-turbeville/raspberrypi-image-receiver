@@ -28,6 +28,7 @@ sql_table_statements = [
 ]
 
 sql_row_statements = [
+    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (-1, 90)""", # control row
     """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (1, 10)""",
     """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (2, 20)""",
     """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (3, 30)""",
@@ -253,6 +254,34 @@ def tenPull():
 
     except sqlite3.OperationalError as e:
         print("Failed to select 10 from image table: ", e)
+
+def get_control_dates(control_id=-1):
+    try:
+        with sqlite3.connect(db_path) as conn:
+
+            conn.execute("PRAGMA busy_timeout = 30000;")
+            conn.execute("PRAGMA journal_mode = WAL;")
+            conn.execute("PRAGMA synchronous = NORMAL;")
+            conn.execute("PRAGMA foreign_keys = ON;")
+            cursor = conn.cursor()
+
+            cursor.execute(
+                """
+                SELECT DISTINCT datetime
+                FROM image 
+                WHERE camera_id = ?
+                """,
+                (control_id,)
+            )
+
+            dates = {row[0] for row in cursor.fetchall()}
+
+            print("Select Distinct datetime successful.")
+            return dates
+
+    except sqlite3.OperationalError as e:
+        print("Failed to select Distinct datetime from image table: ", e)
+        return None
 
 def specificSearch(selected_plots, selected_tests, s_date, e_date):
     try:

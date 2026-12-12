@@ -1,0 +1,147 @@
+import os, io, datetime, requests, time, connection
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from google_auth_oauthlib.flow import InstalledAppFlow
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaIoBaseDownload
+
+def main():
+
+    service = get_drive_service()
+    folders = get_drive_folders(service)
+    dates = connection.get_control_dates()
+
+    for folder in folders:
+        iso_date = datetime.datetime.strptime(folder.get("name"), "%m-%d-%y").date().isoformat()
+        if iso_date not in dates:
+            pictures = get_drive_pictures(service, folder.get("id"))
+            for picture in pictures:
+                try:
+                    status = send_drive_picture(service, picture)
+                except Exception:
+                    continue
+
+def get_drive_service():
+
+    SCOPES = ["https://www.googleapis.com/auth/drive"]
+    creds = None
+
+    if os.path.exists("token.json"):
+        creds = Credentials.from_authorized_user_file("token.json", SCOPES)
+    # If there are no (valid) credentials available, let the user log in.
+    if not creds or not creds.valid:
+        if creds and creds.expired and creds.refresh_token:
+            creds.refresh(Request())
+        else:
+            flow = InstalledAppFlow.from_client_secrets_file(
+                "credentials.json", SCOPES
+            )
+            creds = flow.run_local_server(port=0)
+        # Save the credentials for the next run
+        with open("token.json", "w") as token:
+            token.write(creds.to_json())
+
+    service = build("drive", "v3", credentials=creds)
+
+    return service
+
+def get_drive_folders(service):
+
+    target_folder = "1O13heowcnXLDJFpIvr1VR7YYAm9WbNmr"
+    query = (
+        f"'{target_folder}' in parents and "
+        "mimeType = 'application/vnd.google-apps.folder' and "
+        "trashed = false"
+    )
+
+    folders = []
+    page_token = None
+
+    while True:
+        response = (
+            service.files().list(
+                q=query,
+                spaces="drive",
+                fields="nextPageToken, files(id, name)",
+                pageToken=page_token,
+                supportsAllDrives=True,
+                includeItemsFromAllDrives=True,
+            )
+            .execute()
+        )
+
+        folders.extend(response.get("files", []))
+        page_token = response.get("nextPageToken")
+        if not page_token:
+            break
+
+    return folders
+
+def get_drive_pictures(service, target_folder):
+
+    query = (
+        f"'{target_folder}' in parents and "
+        "mimeType contains 'image/' and "
+        "trashed = false"
+    )
+
+    pictures = []
+    page_token = None
+
+    while True:
+        response = (
+            service.files().list(
+                q=query,
+                orderBy="name asc",
+                spaces="drive",
+                fields="nextPageToken, files(id, name)",
+                pageToken=page_token,
+                supportsAllDrives=True,
+                includeItemsFromAllDrives=True,
+            )
+            .execute()
+        )
+
+        pictures.extend(response.get("files", []))
+        page_token = response.get("nextPageToken")
+        if not page_token:
+            break
+
+    return pictures
+
+def send_with_retries(service, picture, max_retries=5, delay=2):
+    for attempt in range(1, max_retries + 1):
+        try:
+            return send_drive_picture(service, picture)
+        except Exception:
+            if attempt == max_retries:
+                raise
+            time.sleep(delay * attempt)
+
+def send_drive_picture(service, picture):
+    endpoint_url = "100.76.229.28:8000/save_image/"
+    camera_id = "-1"
+    mime_type="image/jpeg"
+    request = service.files().get_media(fileId=picture["id"], supportsAllDrives=True)
+    buffer = io.BytesIO()
+    downloader = MediaIoBaseDownload(buffer, request)
+
+    done = False
+    while not done:
+        _, done = downloader.next_chunk()
+
+    buffer.seek(0)
+
+    files = {
+        "image": (picture["name"], buffer, mime_type),
+    }
+    data = {
+        "cameraID": str(camera_id),
+    }
+
+    response = requests.post(endpoint_url, files=files, data=data)
+    response.raise_for_status()
+    return response.json()
+
+if __name__ == "__main__":
+    main()
