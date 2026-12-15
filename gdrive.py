@@ -124,7 +124,7 @@ def send_with_retries(service, picture, max_retries=5, delay=2):
             time.sleep(delay * attempt)
 
 def send_drive_picture(service, picture):
-    endpoint_url = "100.76.229.28:8000/save_image/"
+    endpoint_url = "http://100.76.229.28:8000/save_image/"
     camera_id = "-1"
     mime_type="image/jpeg"
     request = service.files().get_media(fileId=picture["id"], supportsAllDrives=True)
