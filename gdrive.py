@@ -13,7 +13,8 @@ def main():
 
     for folder in folders:
         iso_date = datetime.datetime.strptime(folder.get("name"), "%m-%d-%y").date().isoformat()
-        print("Dates list: "+dates)
+        print("Dates list: ")
+        print(dates)
         if iso_date not in dates and dates is not None:
             pictures = get_drive_pictures(service, folder.get("id"))
             for picture in pictures:
