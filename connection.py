@@ -274,7 +274,7 @@ def get_control_dates(control_id=-1):
                 (control_id,)
             )
 
-            dates = {row[0] for row in cursor.fetchall()}
+            dates = [row[0] for row in cursor.fetchall()]
 
             print("Select Distinct datetime successful.")
             return dates

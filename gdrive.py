@@ -13,12 +13,16 @@ def main():
 
     for folder in folders:
         iso_date = datetime.datetime.strptime(folder.get("name"), "%m-%d-%y").date().isoformat()
-        if iso_date not in dates:
+        print("Dates list: "+dates)
+        if iso_date not in dates and dates is not None:
             pictures = get_drive_pictures(service, folder.get("id"))
             for picture in pictures:
                 try:
+                    print("Attempting to send picture "+picture.get("name"))
                     status = send_drive_picture(service, picture)
+                    print("Success.")
                 except Exception:
+                    print("Failed.")
                     continue
 
 def get_drive_service():
