@@ -22,8 +22,9 @@ def main():
                     print("Attempting to send picture "+picture.get("name"))
                     status = send_drive_picture(service, picture)
                     print("Success.")
-                except Exception:
+                except Exception as e:
                     print("Failed.")
+                    print(e)
                     continue
 
 def get_drive_service():
@@ -138,13 +139,13 @@ def send_drive_picture(service, picture):
     buffer.seek(0)
 
     files = {
-        "image": (picture["name"], buffer, mime_type),
+        "image": (picture["name"], buffer, mime_type)
     }
-    data = {
-        "cameraID": str(camera_id),
+    body_data = {
+        "cameraID": str(camera_id)
     }
 
-    response = requests.post(endpoint_url, files=files, data=data)
+    response = requests.post(endpoint_url, data=body_data, files=files)
     response.raise_for_status()
     return response.json()
 
