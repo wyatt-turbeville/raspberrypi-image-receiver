@@ -1,4 +1,4 @@
-import sqlite3, time
+import sqlite3, time, os
 
 db_path = 'turf_plot.db'
 
@@ -274,10 +274,39 @@ def get_control_dates(control_id=-1):
                 (control_id,)
             )
 
-            dates = [row[0] for row in cursor.fetchall()]
+            dates = [row[0].split()[0] for row in cursor.fetchall()]
 
             print("Select Distinct datetime successful.")
             return dates
+
+    except sqlite3.OperationalError as e:
+        print("Failed to select Distinct datetime from image table: ", e)
+        return None
+
+def get_control_pictures(date, control_id=-1):
+    try:
+        with sqlite3.connect(db_path) as conn:
+
+            conn.execute("PRAGMA busy_timeout = 30000;")
+            conn.execute("PRAGMA journal_mode = WAL;")
+            conn.execute("PRAGMA synchronous = NORMAL;")
+            conn.execute("PRAGMA foreign_keys = ON;")
+            cursor = conn.cursor()
+
+            cursor.execute(
+                """
+                SELECT name
+                FROM image 
+                WHERE camera_id = ?
+                    AND datetime LIKE ?
+                """,
+                (control_id, f"%{date}%",)
+            )
+
+            pictures = [os.path.splitext(row[0])[0] for row in cursor.fetchall()]
+
+            print("Select Distinct datetime successful.")
+            return pictures
 
     except sqlite3.OperationalError as e:
         print("Failed to select Distinct datetime from image table: ", e)

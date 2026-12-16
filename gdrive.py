@@ -8,7 +8,6 @@ from PIL import Image
 import pillow_heif
 
 def main():
-
     service = get_drive_service()
     folders = get_drive_folders(service)
     dates = connection.get_control_dates()
@@ -28,6 +27,22 @@ def main():
                     print("Failed.")
                     print(e)
                     continue
+        if iso_date in dates and dates is not None:
+            pictures = get_drive_pictures(service, folder.get("id"))
+            c_pictures = connection.get_control_pictures(date=iso_date)
+            for picture in pictures:
+                drive_name = picture.get("name")
+                base_name, _ = os.path.splitext(drive_name)
+                if base_name not in c_pictures:
+                    try:
+                        print("Attempting to send picture "+picture.get("name"))
+                        status = send_drive_picture(service, picture)
+                        print("Success.")
+                    except Exception as e:
+                        print("Failed.")
+                        print(e)
+                        continue
+
 
 def get_drive_service():
 
