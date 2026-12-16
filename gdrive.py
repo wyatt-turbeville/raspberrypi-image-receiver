@@ -148,7 +148,7 @@ def send_drive_picture(service, picture):
     mime_type="image/jpeg"
     request = service.files().get_media(fileId=picture["id"], supportsAllDrives=True)
     raw_buffer = io.BytesIO()
-    downloader = MediaIoBaseDownload(buffer, request)
+    downloader = MediaIoBaseDownload(raw_buffer, request)
 
     done = False
     while not done:
