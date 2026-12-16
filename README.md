@@ -26,6 +26,7 @@
    i. pip install numpy<br>
    j. pip install onnxruntime<br>
    k. (Optional) pip install google-api-python-client google-auth google-auth-httplib2 google-auth-oauthlib<br>
+   l. (Optional) pip install Pillow pillow-heif<br>
    Some of these libraries may come preinstalled on some OS versions.<br>
 7. (Optional) Schedule the program as a system service<br>
    The concept here is to have the program continue running in the event the device gets interrupted in some way.<br>
