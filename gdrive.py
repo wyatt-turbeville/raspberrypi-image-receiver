@@ -4,6 +4,8 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaIoBaseDownload
+from PIL import Image
+import pillow_heif
 
 def main():
 
@@ -115,6 +117,22 @@ def get_drive_pictures(service, target_folder):
 
     return pictures
 
+def heic_buffer_to_jpeg_buffer(heic_buffer: io.BytesIO, quality: int = 90) -> io.BytesIO:
+    heic_buffer.seek(0)
+    with Image.open(heic_buffer) as img:
+        exif_bytes = img.info.get("exif")
+        rgb_img = img.convert("RGB")
+
+        jpeg_buffer = io.BytesIO()
+        save_kwargs = {"format": "JPEG", "quality": quality}
+        if exif_bytes:
+            save_kwargs["exif"] = exif_bytes
+
+        rgb_img.save(jpeg_buffer, **save_kwargs)
+
+    jpeg_buffer.seek(0)
+    return jpeg_buffer
+
 def send_with_retries(service, picture, max_retries=5, delay=2):
     for attempt in range(1, max_retries + 1):
         try:
@@ -129,17 +147,22 @@ def send_drive_picture(service, picture):
     camera_id = "-1"
     mime_type="image/jpeg"
     request = service.files().get_media(fileId=picture["id"], supportsAllDrives=True)
-    buffer = io.BytesIO()
+    raw_buffer = io.BytesIO()
     downloader = MediaIoBaseDownload(buffer, request)
 
     done = False
     while not done:
         _, done = downloader.next_chunk()
 
-    buffer.seek(0)
+    raw_buffer.seek(0)
+
+    drive_name = picture.get("name")
+    upload_buffer = heic_buffer_to_jpeg_buffer(raw_buffer)
+    base_name, _ = os.path.splitext(drive_name)
+    upload_name = f"{base_name}.jpg"
 
     files = {
-        "image": (picture["name"], buffer, mime_type)
+        "image": (upload_name, upload_buffer, mime_type)
     }
     body_data = {
         "cameraID": str(camera_id)
@@ -150,4 +173,5 @@ def send_drive_picture(service, picture):
     return response.json()
 
 if __name__ == "__main__":
+    pillow_heif.register_heif_opener()
     main()
