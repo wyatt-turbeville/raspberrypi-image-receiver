@@ -8,6 +8,7 @@ from PIL import Image
 import pillow_heif
 
 def main():
+    total_count = 0
     service = get_drive_service()
     folders = get_drive_folders(service)
     dates = connection.get_control_dates()
@@ -23,6 +24,7 @@ def main():
                     print("Attempting to send picture "+picture.get("name"))
                     status = send_drive_picture(service, picture)
                     print("Success.")
+                    total_count += 1
                 except Exception as e:
                     print("Failed.")
                     print(e)
@@ -38,10 +40,13 @@ def main():
                         print("Attempting to send picture "+picture.get("name"))
                         status = send_drive_picture(service, picture)
                         print("Success.")
+                        total_count += 1
                     except Exception as e:
                         print("Failed.")
                         print(e)
                         continue
+                    
+    print("Total count of images recovered to database:", total_count)
 
 
 def get_drive_service():
