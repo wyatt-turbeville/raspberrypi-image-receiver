@@ -12,7 +12,6 @@ def main():
     control_id = -1
     # plot_start can later be date dependant
     # to create brackets like 1-7, 8-14, 15-21
-    plot_start = 1
     service = get_drive_service()
     folders = get_drive_folders(service)
     dates = connection.get_control_dates()
@@ -21,6 +20,7 @@ def main():
     print(dates)
 
     for folder in folders:
+        plot_start = 1
         iso_date = datetime.datetime.strptime(folder.get("name"), "%m-%d-%y").date().isoformat()
         if iso_date not in dates and dates is not None:
             pictures = get_drive_pictures(service, folder.get("id"))
@@ -34,6 +34,8 @@ def main():
                     print("Failed.")
                     print(e)
                     continue
+                finally:
+                    plot_start += 1
         if iso_date in dates and dates is not None:
             pictures = get_drive_pictures(service, folder.get("id"))
             c_pictures = connection.get_control_pictures(date=iso_date)
@@ -50,7 +52,10 @@ def main():
                         print("Failed.")
                         print(e)
                         continue
-        plot_start += 1
+                    finally:
+                        plot_start += 1
+                else:
+                    plot_start += 1
                     
     print("Total count of drive images sent to database:", total_count)
 
