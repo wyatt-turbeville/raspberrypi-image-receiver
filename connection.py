@@ -4,38 +4,39 @@ db_path = 'turf_plot.db'
 
 sql_table_statements = [ 
     """CREATE TABLE IF NOT EXISTS camera (
-            camera_id INTEGER PRIMARY KEY, 
-            plot_angle INT NOT NULL
-        );""",
+        camera_id INTEGER PRIMARY KEY, 
+        camera_angle INT NOT NULL
+    );""",
 
     """CREATE TABLE IF NOT EXISTS image (
-            image_id INTEGER PRIMARY KEY, 
-            datetime DATETIME NOT NULL,
-            path TEXT NOT NULL,
-            name TEXT NOT NULL,
-            camera_id INT NOT NULL,
-            FOREIGN KEY (camera_id) REFERENCES camera (camera_id)
-        );""",
+        image_id INTEGER PRIMARY KEY, 
+        datetime DATETIME NOT NULL,
+        path TEXT NOT NULL,
+        name TEXT NOT NULL,
+        camera_id INT NOT NULL,
+        plot_id INT NOT NULL,
+        FOREIGN KEY (camera_id) REFERENCES camera (camera_id)
+    );""",
 
     """CREATE TABLE IF NOT EXISTS analysis (
-            analysis_id INT PRIMARY KEY,
-            type TEXT NOT NULL,
-            result REAL NOT NULL,
-            image_id INT NOT NULL,
-            FOREIGN KEY (image_id) REFERENCES image (image_id) ON DELETE CASCADE,
-            UNIQUE (analysis_id, image_id)
-        );"""
+        analysis_id INT PRIMARY KEY,
+        type TEXT NOT NULL,
+        result REAL NOT NULL,
+        image_id INT NOT NULL,
+        FOREIGN KEY (image_id) REFERENCES image (image_id) ON DELETE CASCADE,
+        UNIQUE (analysis_id, image_id)
+    );"""
 ]
 
 sql_row_statements = [
-    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (-1, 90)""", # control row
-    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (1, 10)""",
-    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (2, 20)""",
-    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (3, 30)""",
-    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (4, 40)""",
-    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (5, 50)""",
-    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (6, 60)""",
-    """INSERT OR IGNORE INTO camera (camera_id, plot_angle) VALUES (7, 70)"""
+    """INSERT OR IGNORE INTO camera (camera_id, camera_angle) VALUES (-1, 90)""", # control row
+    """INSERT OR IGNORE INTO camera (camera_id, camera_angle) VALUES (1, 10)""",
+    """INSERT OR IGNORE INTO camera (camera_id, camera_angle) VALUES (2, 20)""",
+    """INSERT OR IGNORE INTO camera (camera_id, camera_angle) VALUES (3, 30)""",
+    """INSERT OR IGNORE INTO camera (camera_id, camera_angle) VALUES (4, 40)""",
+    """INSERT OR IGNORE INTO camera (camera_id, camera_angle) VALUES (5, 50)""",
+    """INSERT OR IGNORE INTO camera (camera_id, camera_angle) VALUES (6, 60)""",
+    """INSERT OR IGNORE INTO camera (camera_id, camera_angle) VALUES (7, 70)"""
 ]
 
 def initTables():
@@ -70,7 +71,7 @@ def initRows():
     except sqlite3.OperationalError as e:
         print("Failed to create rows: ", e)
 
-def insertPictureData(camera_id, datetime, path, name):
+def insertPictureData(plot_id, camera_id, datetime, path, name):
     last_error = None
     max_retries = 5
 
@@ -86,9 +87,9 @@ def insertPictureData(camera_id, datetime, path, name):
 
                 cursor.execute(
                     """
-                    INSERT INTO image (datetime, path, name, camera_id) VALUES (?, ?, ?, ?)
+                    INSERT INTO image (datetime, path, name, camera_id, plot_id) VALUES (?, ?, ?, ?, ?)
                     """,
-                    (datetime, path, name, camera_id)
+                    (datetime, path, name, camera_id, plot_id,)
                 )
 
                 conn.commit()
@@ -324,7 +325,7 @@ def specificSearch(selected_plots, selected_tests, s_date, e_date):
 
             cursor.execute(
                 f"""
-                SELECT c.camera_id, c.plot_angle, i.datetime, a.type, a.result
+                SELECT c.camera_id, c.camera_angle, i.datetime, a.type, a.result
                 FROM image AS i
                 INNER JOIN camera AS c
                     ON i.camera_id = c.camera_id

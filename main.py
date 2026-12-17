@@ -17,6 +17,7 @@ templates = Jinja2Templates(directory="templates")
 async def recieve_upload_file(
     image: UploadFile = File(...),
     cameraID: int = Form(...),
+    plotID: int = Form(...),
     ):
     
     image.file.seek(0)
@@ -33,7 +34,7 @@ async def recieve_upload_file(
         shutil.copyfileobj(image.file, buffer)
 
     try:
-        connection.insertPictureData(cameraID, img_datetime, file_path, image.filename)
+        connection.insertPictureData(plotID, cameraID, img_datetime, file_path, image.filename)
     except Exception as e:
         if os.path.exists(file_path):
             os.remove(file_path)
@@ -42,6 +43,7 @@ async def recieve_upload_file(
     return {
         "status": "success",
         "cameraID": cameraID,
+        "plotID": plotID,
         "filename": image.filename,
         "datetime": img_datetime,
         "saved_path": file_path

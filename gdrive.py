@@ -9,6 +9,10 @@ import pillow_heif
 
 def main():
     total_count = 0
+    control_id = -1
+    # plot_start can later be date dependant
+    # to create brackets like 1-7, 8-14, 15-21
+    plot_start = 1
     service = get_drive_service()
     folders = get_drive_folders(service)
     dates = connection.get_control_dates()
@@ -22,7 +26,7 @@ def main():
             for picture in pictures:
                 try:
                     print("Attempting to send picture "+picture.get("name"))
-                    status = send_drive_picture(service, picture)
+                    status = send_drive_picture(service, picture, control_id, plot_id=plot_start)
                     print("Success.")
                     total_count += 1
                 except Exception as e:
@@ -38,13 +42,14 @@ def main():
                 if base_name not in c_pictures:
                     try:
                         print("Attempting to send picture "+picture.get("name"))
-                        status = send_drive_picture(service, picture)
+                        status = send_drive_picture(service, picture, control_id, plot_id=plot_start)
                         print("Success.")
                         total_count += 1
                     except Exception as e:
                         print("Failed.")
                         print(e)
                         continue
+        plot_start += 1
                     
     print("Total count of images recovered to database:", total_count)
 
@@ -153,18 +158,11 @@ def heic_buffer_to_jpeg_buffer(heic_buffer: io.BytesIO, quality: int = 90) -> io
     jpeg_buffer.seek(0)
     return jpeg_buffer
 
-def send_with_retries(service, picture, max_retries=5, delay=2):
-    for attempt in range(1, max_retries + 1):
-        try:
-            return send_drive_picture(service, picture)
-        except Exception:
-            if attempt == max_retries:
-                raise
-            time.sleep(delay * attempt)
-
-def send_drive_picture(service, picture):
+def send_drive_picture(service, picture, control_id, plot_id):
     endpoint_url = "http://100.76.229.28:8000/save_image/"
-    camera_id = "-1"
+    # camera_id determines which control the picture is saved under
+    # Can also make date dependant for 1-3 rep controls
+    camera_id = control_id
     mime_type="image/jpeg"
     request = service.files().get_media(fileId=picture["id"], supportsAllDrives=True)
     raw_buffer = io.BytesIO()
@@ -185,7 +183,8 @@ def send_drive_picture(service, picture):
         "image": (upload_name, upload_buffer, mime_type)
     }
     body_data = {
-        "cameraID": str(camera_id)
+        "cameraID": str(camera_id),
+        "plotID": str(plot_id)
     }
 
     response = requests.post(endpoint_url, data=body_data, files=files)
