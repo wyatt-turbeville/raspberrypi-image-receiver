@@ -17,10 +17,11 @@ def main():
     folders = get_drive_folders(service)
     dates = connection.get_control_dates()
 
+    print("Dates list: ")
+    print(dates)
+
     for folder in folders:
         iso_date = datetime.datetime.strptime(folder.get("name"), "%m-%d-%y").date().isoformat()
-        print("Dates list: ")
-        print(dates)
         if iso_date not in dates and dates is not None:
             pictures = get_drive_pictures(service, folder.get("id"))
             for picture in pictures:
@@ -51,7 +52,7 @@ def main():
                         continue
         plot_start += 1
                     
-    print("Total count of images recovered to database:", total_count)
+    print("Total count of drive images sent to database:", total_count)
 
 
 def get_drive_service():

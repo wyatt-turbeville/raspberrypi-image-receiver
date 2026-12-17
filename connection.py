@@ -325,7 +325,7 @@ def specificSearch(selected_plots, selected_tests, s_date, e_date):
 
             cursor.execute(
                 f"""
-                SELECT c.camera_id, c.camera_angle, i.datetime, a.type, a.result
+                SELECT c.camera_id, c.camera_angle, i.plot_id, i.datetime, a.type, a.result
                 FROM image AS i
                 INNER JOIN camera AS c
                     ON i.camera_id = c.camera_id
